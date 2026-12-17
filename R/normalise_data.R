@@ -159,7 +159,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
     fcm_input <- if (copy_correction) physeq_copy_corrected else physeq
 
     # Convert otu table to a dataframe
-    otu_df_fcm <- data.frame(phyloseq::otu_table(fcm_input))
+    otu_df_fcm <- data.frame(phyloseq::otu_table(fcm_input), check.names = FALSE)
     otu_df_fcm$OTU <- rownames(otu_df_fcm)
 
     # Pivot the OTU matrix into a long format
@@ -233,7 +233,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
     log_message("qPCR biomass normalisation.", status = "info", log_file)
 
     # Convert otu table to a dataframe
-    otu_df_qpcr <- data.frame(otu_table(physeq))
+    otu_df_qpcr <- data.frame(otu_table(physeq), check.names = FALSE)
     otu_df_qpcr$OTU <- rownames(otu_df_qpcr)
 
     # Pivot the OTU matrix into a long format
