@@ -124,7 +124,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
       dplyr::mutate(OTU = as.character(OTU))
 
     # Extract otu table and convert to a tibble
-    otu_df <- data.frame(otu_table(physeq))
+    otu_df <- data.frame(otu_table(physeq), check.names = FALSE)
     otu_df$OTU <- rownames(otu_df)
     otu_tibble <- as_tibble(otu_df) %>%
       dplyr::select(OTU, everything())
@@ -146,8 +146,6 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
     rownames(corrected_matrix) <- corrected_otu_tibble$OTU
 
     otu_corrected <- phyloseq::otu_table(corrected_matrix, taxa_are_rows = TRUE)
-    phyloseq::taxa_names(physeq_copy_corrected) <- corrected_otu_tibble$OTU
-
     physeq_copy_corrected <- physeq
     phyloseq::otu_table(physeq_copy_corrected) <- otu_corrected
   }
