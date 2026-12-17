@@ -229,7 +229,7 @@ barplot <- function(psdata, norm_method, taxrank, ntaxa = 23, facet_vars, plot_w
           !!sym(tax) := ifelse(!!sym(tax) %in% top_taxa_names_qmp, as.character(!!sym(tax)), other_label),
           !!sym(tax) := fct_reorder(factor(!!sym(tax)), total_genus_abund, .desc = TRUE)
         ) %>%
-        dplyr::group_by(Sample, !!sym(tax), na_type, across(-c(total_genus_abund, norm_abund, abund_qmp))) %>%
+        dplyr::group_by(Sample, !!sym(tax), na_type, across(-c(total_genus_abund, norm_abund))) %>%
         dplyr::summarise(norm_abund = sum(norm_abund), .groups = "drop")
 
       # plot_data_qmp <- abund_qmp %>%
