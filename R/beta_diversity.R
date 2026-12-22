@@ -120,6 +120,9 @@ beta_diversity <- function(physeq, taxrank, norm_method, ordination_method,
   beta_div_folder <- file.path(figures_folder, "beta_diversity")
   if(!dir.exists(beta_div_folder)) { dir.create(beta_div_folder, recursive = TRUE) }
 
+  # Initialise list to store beta diversity plots
+  beta_div_list <- list()
+
   for (tax in taxrank) {
     physeq_rmp <- physeq$physeq_rmp_rarefied
 
@@ -138,6 +141,12 @@ beta_diversity <- function(physeq, taxrank, norm_method, ordination_method,
     plot_BC <- base_beta_plot(physeq_rmp_glom, ordination_method, "bray", "Bray-Curtis\n(presence + abundance)",
                               color_var, shape_var, size_var, alpha_var, facet_var)
 
+    # store beta diversity plots
+    beta_div_list[[tax]] <- list(
+      jaccard = plot_Jac,
+      bray_curtis = plot_BC
+    )
+
     # Extract shared legend safely before stripping panel themes
     shared_legend <- cowplot::get_legend(plot_Jac + ggplot2::theme(legend.position = "right"))
 
@@ -150,9 +159,17 @@ beta_diversity <- function(physeq, taxrank, norm_method, ordination_method,
       log_message(paste("Phylogenetic tree detected. Generating UniFrac plots for", tax), log_file)
 
       plot_uu <- base_beta_plot(physeq_rmp_glom, ordination_method, "uunifrac", "Unweighted UniFrac\n(lineage presence)",
-                                color_var, shape_var, size_var, alpha_var, facet_var) + ggplot2::theme(legend.position = "none")
+                                color_var, shape_var, size_var, alpha_var, facet_var)
       plot_wu <- base_beta_plot(physeq_rmp_glom, ordination_method, "wunifrac", "Weighted UniFrac\n(lineage abundance)",
-                                color_var, shape_var, size_var, alpha_var, facet_var) + ggplot2::theme(legend.position = "none")
+                                color_var, shape_var, size_var, alpha_var, facet_var)
+
+      # Store UniFrac plots before stripping legends
+      beta_div_list[[tax]][["unweighted_unifrac"]] <- plot_uu
+      beta_div_list[[tax]][["weighted_unifrac"]] <- plot_wu
+
+      # Strip legends for grid assembly
+      plot_uu_clean <- plot_uu + ggplot2::theme(legend.position = "none")
+      plot_wu_clean <- plot_wu + ggplot2::theme(legend.position = "none")
 
       # Assemble 4-panel grid layout
       combined_panels <- cowplot::plot_grid(plot_Jac, plot_BC, plot_uu, plot_wu, ncol = 2, labels = c("A", "B", "C", "D"))
@@ -172,4 +189,7 @@ beta_diversity <- function(physeq, taxrank, norm_method, ordination_method,
     ggsave(filename = file.path(beta_div_folder, glue::glue("beta_diversity_rmp_{tax}.pdf")), plot = final_grid_plot, width = 12, height = 10)
 
   }
+
+  # return all beta diversity plots
+  return(beta_div_list)
 }

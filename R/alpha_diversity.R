@@ -96,6 +96,9 @@ alpha_diversity = function(physeq, norm_method, taxrank, facet_vars, plot_width,
   alpha_div_table_folder <- file.path(export_folder, "alpha_diversity")
   if(!dir.exists(alpha_div_table_folder)) { dir.create(alpha_div_table_folder, recursive = TRUE) }
 
+  # Initialse list to store alpha diversity plots
+  alpha_div_list <- list()
+
   # ASV and taxa
   for (tax in taxrank) {
     physeq_rmp <- physeq$physeq_rmp_rarefied
@@ -129,7 +132,17 @@ alpha_diversity = function(physeq, norm_method, taxrank, facet_vars, plot_width,
 
     combined_plot <- cowplot::plot_grid(Chao1_plot, Shannon_plot, align = "v", labels = c("A", "B"), ncol = 1)
 
+    # store individula and combined plots
+    alpha_div_list[[tax]] <- list(
+      chao1 = Chao1_plot,
+      shannon = Shannon_plot,
+      combined = combined_plot
+    )
+
     ggsave(filename = file.path(alpha_div_folder, glue::glue("alpha_diversity_rmp_{tax}.png")), plot = combined_plot, width = plot_width, height = 10, dpi = 600)
     ggsave(filename = file.path(alpha_div_folder, glue::glue("alpha_diversity_rmp_{tax}.pdf")), plot = combined_plot, width = plot_width, height = 10)
   }
+
+  # Return all generated alpha diversity plots
+  return(alpha_div_list)
 }

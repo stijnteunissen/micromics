@@ -88,6 +88,9 @@ barplot <- function(psdata, norm_method, taxrank, ntaxa = 23, facet_vars, plot_w
   barplot_table_folder <- file.path(export_folder, "barplot")
   if(!dir.exists(barplot_table_folder)) { dir.create(barplot_table_folder, recursive = TRUE) }
 
+  # Initialise list to store barplots
+  barplot_list <- list()
+
   # Process data sequentially for each taxonomic rank
   for (tax in taxrank) {
     psdata_rmp <- psdata[[paste0("psdata_rmp_", tax)]]
@@ -196,6 +199,9 @@ barplot <- function(psdata, norm_method, taxrank, ntaxa = 23, facet_vars, plot_w
     barplot_rmp <- base_barplot(plot_data_rmp_cleaned, "Sample", "rel_abund", my_colors, tax, x_label = "Sample", y_label = "Relative Abundance (%)", facet_vars) +
       ggtitle("Relative Abundance") +
       scale_y_continuous(expand = c(0, 0))
+
+    # store rmp barplot
+    barplot_list[[tax]][["rmp"]] <- barplot_rmp
 
     # figures saved as png and pdf
     ggsave(filename = file.path(barplot_folder, glue::glue("barplot_rmp_{tax}.png")), plot = barplot_rmp, width = plot_width, height = 10, dpi = 600)
@@ -307,9 +313,15 @@ barplot <- function(psdata, norm_method, taxrank, ntaxa = 23, facet_vars, plot_w
           }))
         }, expand = c(0, 0), limits = c(0, NA))
 
+      # store qmp barplot
+      barplot_list[[tax]][["qmp"]] <- barplot_qmp
+
       # figures saved as png and pdf
       ggsave(filename = file.path(barplot_folder, glue::glue("barplot_qmp_{tax}.png")), plot = barplot_qmp, width = plot_width, height = 10, dpi = 600)
       ggsave(filename = file.path(barplot_folder, glue::glue("barplot_qmp_{tax}.pdf")), plot = barplot_qmp, width = plot_width, height = 10)
     }
   }
+
+  # Return all generated plots
+  return(barplot_list)
 }

@@ -16,6 +16,9 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
   rclr_load_folder <- file.path(rclr_folder, "RCLR_loadings")
   if (!dir.exists(rclr_load_folder)) {dir.create(rclr_load_folder, recursive = TRUE)}
 
+  # Initialse list to store RCLR plots
+  RCLR_plot_list <- list()
+
   # loop through each specified taxonomic rank
   for (tax in taxrank) {
     physeq_rmp <- physeq$physeq_rmp_rarefied
@@ -105,6 +108,9 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
       rclr_beta_div <- rclr_beta_div + facet_wrap(vars(!!sym(facet_var)))
     }
 
+    # store beta diversity pca plot
+    RCLR_plot_list[[tax]][["beta_diversity"]] <- rclr_beta_div
+
     ggsave(filename = file.path(beta_div_folder, glue::glue("rclr_beta_diversity_{tax}.pdf")), plot = rclr_beta_div, width = 12, height = 8)
     ggsave(filename = file.path(beta_div_folder, glue::glue("rclr_beta_diversity_{tax}.png")), plot = rclr_beta_div, width = 12, height = 8, dpi = 600)
 
@@ -190,6 +196,14 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
         rel_heights = c(0.1, 0.9)
       )
 
+      # store individual and combined loadings plots
+      RCLR_plot_list[[tax]][["loadings"]] <- list(
+        pc1 = plot_pc1,
+        pc2 = plot_pc2,
+        pc3 = plot_pc3,
+        combined = final_plot
+      )
+
       ggsave(filename = file.path(rclr_load_folder, glue::glue("rclr_loadings_{tax}.pdf")), plot = final_plot, width = 16, height = 8)
       ggsave(filename = file.path(rclr_load_folder, glue::glue("rclr_loadings_{tax}.png")), plot = final_plot, width = 16, height = 8, dpi = 600)
     }
@@ -198,6 +212,10 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
     if (!is.null(time_var)) {
 
       if (tax != "ASV") {
+
+        # Initialise sublist for taxon time plots
+        RCLR_plot_list[[tax]][["rclr_time"]] <- list()
+
         # Select top n taxa wiht highest absolute loadings impact
         top_load_taxa <- loadings_rclr %>%
           dplyr::mutate(max_abs_load = pmax(abs(PC1), abs(PC2), abs(PC3), na.rm = TRUE)) %>%
@@ -249,6 +267,9 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
             plot_rclr_time <- plot_rclr_time + facet_wrap(vars(!!sym(facet_var)))
           }
 
+          # Store each taxon time plot by cleanned name
+          RCLR_plot_list[[tax]][["rclr_time"]][[tax_name_clean]] <- plot_rclr_time
+
           ggsave(filename = file.path(rclr_time_folder, glue::glue("rclr_over_time_{tax}_{tax_name_clean}.pdf")), plot = plot_rclr_time, width = 16, height = 8)
           ggsave(filename = file.path(rclr_time_folder, glue::glue("rclr_over_time_{tax}_{tax_name_clean}.png")), plot = plot_rclr_time, width = 16, height = 8, dpi = 600)
         }
@@ -296,9 +317,20 @@ RCLR_transformation <- function(physeq, taxrank, facet_var, color_var, shape_var
         labels = c("A", "B", "C")
       )
 
+      # store individual and combined PC time plots
+      RCLR_plot_list[[tax]][["pc_time"]] <- list(
+        pc1 = rclr_p1,
+        pc2 = rclr_p2,
+        pc3 = rclr_p3,
+        combined = combined_pcs_time
+      )
+
       ggsave(filename = file.path(pc_time_folder, glue::glue("pc_over_time_{tax}.pdf")), plot = combined_pcs_time, width = 16, height = 12)
       ggsave(filename = file.path(pc_time_folder, glue::glue("pc_over_time_{tax}.png")), plot = combined_pcs_time, width = 16, height = 12, dpi = 600)
 
     }
   }
+
+  # Return all generated plots
+  return(RCLR_plot_list)
 }

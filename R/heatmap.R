@@ -85,6 +85,9 @@ heatmap = function(psdata, taxrank, ntaxa = 23, facet_vars, plot_width, project_
   heatmap_folder <- file.path(figures_folder, "heatmap")
   if(!dir.exists(heatmap_folder)) { dir.create(heatmap_folder, recursive = TRUE) }
 
+  # Initialise list to store heatmaps
+  heatmap_list <- list()
+
   # Process data sequentially for each taxonomic rank
   for (tax in taxrank) {
     psdata_rmp <- psdata[[paste0("psdata_rmp_", tax)]]
@@ -173,8 +176,14 @@ heatmap = function(psdata, taxrank, ntaxa = 23, facet_vars, plot_width, project_
       scale_color_identity() +
       theme(legend.position = "right")
 
+    # store rmp heatmap
+    heatmap_list[[tax]][["rmp"]] <- heatmap_rmp
+
     # figures saved as png
     ggsave(filename = file.path(heatmap_folder, glue::glue("heatmap_rmp_{tax}.png")), plot = heatmap_rmp, width = plot_width, height = 10, dpi = 600)
     ggsave(filename = file.path(heatmap_folder, glue::glue("heatmap_rmp_{tax}.pdf")), plot = heatmap_rmp, width = plot_width, height = 10)
   }
+
+  # Return all generated heatmaps
+  return(heatmap_list)
 }
