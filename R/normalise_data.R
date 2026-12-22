@@ -188,7 +188,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
       dplyr::group_by(SampleID) %>%
       dplyr::mutate(relative_abund = Abundance / sum(Abundance)) %>%
       dplyr::ungroup() %>%
-      dplyr::mutate(norm_abund = ceiling(relative_abund * scaled_cells_per_ml)) %>%
+      dplyr::mutate(norm_abund = round(relative_abund * scaled_cells_per_ml, digits = 0)) %>%
       dplyr::select(OTU, norm_abund, SampleID)
 
     # Reshape the normalised data back into a wide matrix format
@@ -379,14 +379,18 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
     # Perform statistical verification via Pearson correlation coefficient
     cor_test <- stats::cor.test(validation_plot_data$mean, validation_plot_data$copy_number, method = "pearson")
     r_val <- cor_test$estimate
-    label_text <- base::sprintf("r = %.2f", r_val)
+    p_val <- cor_test$p.value
+    p_text <- ifelse(p_val < .Machine$double.eps,
+                     "p < 2.2e-16",
+                     sprintf("p = %.2e", p_val))
+    label_text <- base::sprintf("r = %.2f", r_val, p_text)
 
     # Build the diagnostic comparison visualization
-    copy_number_comparison <- ggplot(validation_plot_data, aes(x = mean, y = copy_number, colour = probability_rate)) +
+    copy_number_comparison <- ggplot(validation_plot_data, aes(x = mean, y = copy_number)) +
       geom_point(size = 1) +
-      geom_smooth(method = "lm", se = FALSE, colour = "black", aes(group = 1)) +
+      geom_smooth(method = "lm", se = TRUE, colour = "black", aes(group = 1)) +
       geom_abline(intercept = 0, slope = 1, colour = "red") +
-      scale_colour_manual(values = c("High (> 0.9)" = "darkgreen", "Medium (>= 0.5 & <= 0.9)" = "orange", "Low (< 0.5)" = "red4")) +
+      # scale_colour_manual(values = c("High (> 0.9)" = "darkgreen", "Medium (>= 0.5 & <= 0.9)" = "orange", "Low (< 0.5)" = "red4")) +
       xlim(0, 15) +
       ylim(0, 15) +
       theme_bw() +
@@ -408,7 +412,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
       annotate("text", x = 2.25, y = 11, label = label_text, hjust = 1, vjust = 1, size = 5)
 
     # Export visualisation
-    ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.png")), plot = copy_number_comparison, width = 8, height = 8)
+    ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.png")), plot = copy_number_comparison, width = 8, height = 8, dpi = 300)
     ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.pdf")), plot = copy_number_comparison, width = 8, height = 8)
   }
 
