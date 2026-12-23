@@ -409,7 +409,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
         legend.justification = c(0, 1),
         legend.background = element_rect(fill = "white", colour = "grey80")
       ) +
-      annotate("text", x = 2, y = 13, label = label_text, hjust = 1, vjust = 1, size = 5)
+      annotate("text", x = 4.25, y = 13, label = label_text, hjust = 1, vjust = 1, size = 5)
 
     # Export visualisation
     ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.png")), plot = copy_number_comparison, width = 8, height = 8, dpi = 600)

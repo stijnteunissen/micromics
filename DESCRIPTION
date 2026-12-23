@@ -7,7 +7,7 @@ Description: micromics: an R package to integrate QIIME2 output and biomass quan
 License: MIT + file LICENSE.md
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-URL: https://github.com/stijnteunissen/micromics
+URL: https://github.com/stijnteunissen/micromics, https://stijnteunissen.github.io/micromics/
 BugReports: https://github.com/stijnteunissen/micromics/issues
 Imports: 
     ape,
