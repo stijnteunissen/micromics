@@ -249,7 +249,7 @@ barplot <- function(psdata, norm_method, taxrank, ntaxa = 23, facet_vars, plot_w
       #   dplyr::summarise(norm_abund = sum(norm_abund), .groups = "drop")
 
       all_ranks <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus")
-      present_ranks <- intersect(all_ranks, colnames(plot_data_rmp))
+      present_ranks <- intersect(all_ranks, colnames(plot_data_qmp))
 
       export_table_qmp <- abund_qmp %>%
         dplyr::select(all_of(present_ranks), Sample, norm_abund) %>%
