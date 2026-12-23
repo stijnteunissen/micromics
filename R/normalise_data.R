@@ -267,7 +267,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
       dplyr::mutate(
         relative_abundance = Abundance / sum(Abundance),
         absolute_abundance_qpcr = relative_abundance * scaled_copies_per_ml,
-        norm_abund = ceiling(absolute_abundance_qpcr / copy_number)
+        norm_abund = round(absolute_abundance_qpcr / copy_number, digits = 0)
       ) %>%
       dplyr::select(OTU, norm_abund, SampleID)
 
@@ -383,7 +383,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
     p_text <- ifelse(p_val < .Machine$double.eps,
                      "p < 2.2e-16",
                      sprintf("p = %.2e", p_val))
-    label_text <- base::sprintf("r = %.2f", r_val, p_text)
+    label_text <- base::sprintf("r = %.2f, %s", r_val, p_text)
 
     # Build the diagnostic comparison visualization
     copy_number_comparison <- ggplot(validation_plot_data, aes(x = mean, y = copy_number)) +
@@ -412,7 +412,7 @@ normalise_data = function(physeq, norm_method = NULL, copy_correction = TRUE, pr
       annotate("text", x = 2, y = 13, label = label_text, hjust = 1, vjust = 1, size = 5)
 
     # Export visualisation
-    ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.png")), plot = copy_number_comparison, width = 8, height = 8, dpi = 300)
+    ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.png")), plot = copy_number_comparison, width = 8, height = 8, dpi = 600)
     ggplot2::ggsave(filename = file.path(figure_folder, glue::glue("{project_id}_copy_number_comparison.pdf")), plot = copy_number_comparison, width = 8, height = 8)
   }
 
