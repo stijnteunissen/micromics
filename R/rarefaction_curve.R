@@ -12,7 +12,7 @@
 #'
 #' @return None. This function is called for its side effects (saving a PDF file).
 #' @export
-rarefaction_curve <- function(physeq, color = "sample_or_control", project_id, base_path, log_file) {
+rarefaction_curve <- function(physeq, stage, color = "sample_or_control", project_id, base_path, log_file) {
 
   log_message("Generating rarefaction curve plot on raw ASV levels.", status = "start", log_file)
 
@@ -90,7 +90,7 @@ rarefaction_curve <- function(physeq, color = "sample_or_control", project_id, b
   }
 
   # Construct output destination file path
-  output_pdf_path <- file.path(figure_folder, glue::glue("{project_id}_rarefaction_curve.pdf"))
+  output_pdf_path <- file.path(figure_folder, glue::glue("{project_id}_rarefaction_curve_{stage}.pdf"))
 
   # Open graphics engine and write plot stream
   grDevices::cairo_pdf(file = output_pdf_path, width = 7, height = 5)
